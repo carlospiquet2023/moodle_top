@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infográfico Completo sobre Moodle: Customização e Design</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .flow-step {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.2s;
+        }
+        .flow-step:hover {
+            transform: translateY(-5px);
+        }
+        .flow-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #118AB2;
+            margin: 0.5rem 0;
+            transform: rotate(90deg);
+        }
+        a:focus {
+            outline: 2px solid #118AB2;
+            outline-offset: 2px;
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #back-to-top {
+            transition: opacity 0.3s;
+        }
+        #back-to-top.show {
+            opacity: 1;
+        }
+        .custom-button {
+            display: inline-block;
+            background-color: #f97316; /* orange-500 */
+            color: #000000; /* black */
+            padding: 0.75rem 1.5rem; /* px-6 py-3 */
+            border-radius: 0.5rem; /* rounded-lg */
+            font-weight: 600; /* font-semibold */
+            font-size: 0.875rem; /* smaller */
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        .custom-button:hover {
+            background-color: #ea580c; /* orange-600 */
+        }
+    </style>
+</head>
+<body class="text-[#073B4C]">
+
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <div class="container mx-auto px-6 py-4">
+            <h1 class="text-3xl md:text-4xl font-black text-center text-[#118AB2]">Desvendando o Moodle</h1>
+            <p class="text-center text-lg mt-1 text-[#073B4C]">Um Guia Visual para a Plataforma e sua Customização</p>
+            <nav class="mt-4" role="navigation" aria-label="Navegação principal">
+                <ul class="flex justify-center space-x-6">
+                    <li><a href="#o-que-e" class="text-[#118AB2] hover:text-[#073B4C] transition">O Que é</a></li>
+                    <li><a href="#funcionalidades" class="text-[#118AB2] hover:text-[#073B4C] transition">Funcionalidades</a></li>
+                    <li><a href="#personalizacao" class="text-[#118AB2] hover:text-[#073B4C] transition">Personalização</a></li>
+                    <li><a href="#design-adaptativo" class="text-[#118AB2] hover:text-[#073B4C] transition">Design Adaptativo</a></li>
+                    <li><a href="#tendencias" class="text-[#118AB2] hover:text-[#073B4C] transition">Tendências</a></li>
+                <div class="text-center mt-4">
+                    <a href="moodle.html" class="custom-button">Guia de Design Frontend</a>
+                </div>
+                </ul>
+            </nav>
+            
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+        <section id="o-que-e" class="mb-16 fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white rounded-lg shadow-xl p-8">
+                    <h2 class="text-3xl font-bold mb-4 text-[#118AB2]">O Que é o Moodle?</h2>
+                    <p class="text-lg mb-4">Moodle é o Sistema de Gestão de Aprendizagem (LMS) de código aberto mais popular do mundo. Ele oferece a educadores, administradores e alunos um sistema robusto, seguro e integrado para criar ambientes de aprendizagem personalizados.</p>
+                    <div class="text-center mt-8">
+                        <span class="text-6xl font-black text-[#FF6B6B]">240+</span>
+                        <p class="text-xl font-semibold">Milhões de Usuários Globais</p>
+                    </div>
+                    <div class="text-center mt-6">
+                        <a href="moodle.html" class="custom-button">Guia de Design Frontend</a>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-xl p-8 flex flex-col items-center">
+                    <h3 class="text-2xl font-bold mb-4 text-center">Market Share de Plataformas LMS</h3>
+                     <p class="text-center mb-4">O Moodle mantém uma posição de destaque no ecossistema global de LMS, sendo a escolha principal para inúmeras instituições educacionais e corporativas devido à sua natureza open-source e flexibilidade.</p>
+                    <div class="chart-container">
+                        <canvas id="marketShareChart" aria-label="Gráfico de participação de mercado das plataformas LMS"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="funcionalidades" class="mb-16 fade-in">
+             <div class="bg-white rounded-lg shadow-xl p-8 md:col-span-2">
+                <h2 class="text-3xl font-bold mb-2 text-center text-[#118AB2]">Principais Funcionalidades</h2>
+                <p class="text-lg text-center mb-8 max-w-3xl mx-auto">O Moodle oferece um arsenal de ferramentas para criar experiências de aprendizagem ricas e interativas. O gráfico abaixo destaca a popularidade e a frequência de uso das funcionalidades mais comuns em ambientes educacionais e corporativos.</p>
+                <div class="chart-container h-96 max-h-[500px]">
+                    <canvas id="featuresChart" aria-label="Gráfico de funcionalidades principais do Moodle"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="personalizacao" class="mb-16 fade-in">
+            <div class="bg-white rounded-lg shadow-xl p-8">
+                <h2 class="text-3xl font-bold mb-2 text-center text-[#118AB2]">O Caminho da Personalização Visual</h2>
+                <p class="text-lg text-center mb-8 max-w-3xl mx-auto">A verdadeira força do Moodle está em sua flexibilidade. A plataforma pode ser moldada para atender a qualquer necessidade pedagógica ou de marca, desde simples ajustes de logo até a criação de um tema completamente exclusivo. O fluxograma abaixo ilustra os níveis de customização.</p>
+                <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+                    <div class="md:col-span-2 flow-step bg-[#EBF8FF]">
+                        <p><strong class="block text-lg">1. Básico</strong>Logo, Cores e Fontes via Interface</p>
+                    </div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="md:col-span-2 flow-step bg-[#D6F5F2]">
+                        <p><strong class="block text-lg">2. Intermediário</strong>Adição de CSS Personalizado</p>
+                    </div>
+                     <div class="flow-arrow">➔</div>
+                    <div class="md:col-span-2 flow-step bg-[#FFF5D9]">
+                        <p><strong class="block text-lg">3. Avançado</strong>Instalação de Temas Prontos</p>
+                    </div>
+                    <div class="flow-arrow">➔</div>
+                    <div class="md:col-span-2 flow-step bg-[#FFE0E0]">
+                       <p><strong class="block text-lg">4. Especialista</strong>Criação de Tema Filho (Child Theme)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="design-adaptativo" class="mb-16 fade-in">
+            <h2 class="text-3xl font-bold mb-8 text-center text-[#118AB2]">Design Adaptativo para Cada Cliente</h2>
+             <p class="text-lg text-center mb-8 max-w-4xl mx-auto">Para empresas que atendem múltiplos clientes (multi-tenant), o Moodle pode ser configurado para apresentar uma identidade visual única para cada um a partir de uma única instalação. Isso é crucial para agências e consultorias. As abordagens variam em complexidade e flexibilidade.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white rounded-lg shadow-xl p-8">
+                    <h3 class="text-2xl font-bold mb-4 text-center">Esforço por Nível de Customização</h3>
+                    <p class="text-center mb-4">A customização de temas envolve diferentes tecnologias. Temas mais complexos exigem um conhecimento aprofundado não apenas de CSS, mas também de JavaScript para interatividade e PHP para a lógica do Moodle.</p>
+                    <div class="chart-container">
+                        <canvas id="customizationEffortChart" aria-label="Gráfico de esforço de customização por nível"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-xl p-8">
+                     <h3 class="text-2xl font-bold mb-4 text-center">Estratégias de Theming Multi-Cliente</h3>
+                     <p class="text-center mb-4">A escolha da estratégia correta depende do orçamento, do prazo e do nível de personalização exigido por cada cliente. Temas filhos oferecem o melhor equilíbrio para a maioria dos casos.</p>
+                     <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-[#118AB2] text-white">
+                                <tr>
+                                    <th class="p-3">Estratégia</th>
+                                    <th class="p-3">Flexibilidade</th>
+                                    <th class="p-3">Manutenção</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b">
+                                    <td class="p-3 font-semibold">Tema Padrão + CSS</td>
+                                    <td class="p-3 text-[#FF6B6B]">Baixa</td>
+                                    <td class="p-3 text-[#06D6A0]">Alta</td>
+                                </tr>
+                                <tr class="border-b bg-gray-50">
+                                    <td class="p-3 font-semibold">Tema Filho (Child Theme)</td>
+                                    <td class="p-3 text-[#FFD166]">Média</td>
+                                    <td class="p-3 text-[#FFD166]">Média</td>
+                                </tr>
+                                <tr class="border-b">
+                                    <td class="p-3 font-semibold">Tema do Zero</td>
+                                    <td class="p-3 text-[#06D6A0]">Alta</td>
+                                    <td class="p-3 text-[#FF6B6B]">Baixa</td>
+                                </tr>
+                                <tr class="bg-gray-50">
+                                    <td class="p-3 font-semibold">Plugins Multi-Tenant</td>
+                                     <td class="p-3 text-[#06D6A0]">Alta</td>
+                                    <td class="p-3 text-[#FFD166]">Média</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tendencias" class="mb-16 fade-in">
+            <div class="bg-white rounded-lg shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-center mb-2 text-[#118AB2]">Tendências e o Futuro do Moodle</h2>
+                <p class="text-lg text-center max-w-3xl mx-auto mb-8">O Moodle continua a evoluir, integrando as mais recentes tecnologias para moldar o futuro da educação online. O foco está em experiências de aprendizagem mais personalizadas, acessíveis e baseadas em dados.</p>
+                <div class="chart-container h-96 max-h-[500px]">
+                    <canvas id="trendsChart" aria-label="Gráfico de tendências futuras do Moodle"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <button id="back-to-top" class="fixed bottom-4 right-4 bg-[#118AB2] text-white p-3 rounded-full shadow-lg opacity-0 transition-opacity" style="display: none;" aria-label="Voltar ao topo">↑</button>
+
+    <footer class="bg-[#073B4C] text-white mt-12 py-6">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 Infográfico Moodle. Todos os dados são representações ilustrativas para fins de demonstração.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const wrapLabel = (label, maxLength = 16) => {
+                if (label.length <= maxLength) {
+                    return label;
+                }
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = '';
+                words.forEach(word => {
+                    if ((currentLine + ' ' + word).length > maxLength && currentLine.length > 0) {
+                        lines.push(currentLine);
+                        currentLine = word;
+                    } else {
+                        currentLine = currentLine ? currentLine + ' ' + word : word;
+                    }
+                });
+                lines.push(currentLine);
+                return lines;
+            };
+
+            const tooltipTitleCallback = (tooltipItems) => {
+                const item = tooltipItems[0];
+                let label = item.chart.data.labels[item.dataIndex];
+                if (Array.isArray(label)) {
+                    return label.join(' ');
+                }
+                return label;
+            };
+
+            const sharedChartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#073B4C',
+                            font: {
+                                family: "'Inter', sans-serif"
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: tooltipTitleCallback
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: { color: '#073B4C' },
+                        grid: { color: '#e0e0e0' }
+                    },
+                    x: {
+                        ticks: { color: '#073B4C' },
+                        grid: { color: '#f0f0f0' }
+                    }
+                }
+            };
+
+            const palette = {
+                red: '#FF6B6B',
+                yellow: '#FFD166',
+                green: '#06D6A0',
+                blue: '#118AB2',
+                darkBlue: '#073B4C'
+            };
+
+            const marketShareCtx = document.getElementById('marketShareChart').getContext('2d');
+            new Chart(marketShareCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Moodle', 'Canvas', 'Blackboard', 'Outros'],
+                    datasets: [{
+                        label: 'Market Share',
+                        data: [35, 21, 15, 29],
+                        backgroundColor: [palette.blue, palette.green, palette.yellow, palette.red],
+                        borderColor: '#fff',
+                        borderWidth: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { ...sharedChartOptions.plugins.legend },
+                        tooltip: { ...sharedChartOptions.plugins.tooltip }
+                    }
+                }
+            });
+
+            const featuresCtx = document.getElementById('featuresChart').getContext('2d');
+            const rawFeaturesLabels = ['Fóruns de Discussão', 'Questionários e Provas', 'Envio de Tarefas', 'Recursos (Arquivos, Links)', 'Suporte a Conteúdo SCORM'];
+            new Chart(featuresCtx, {
+                type: 'bar',
+                data: {
+                    labels: rawFeaturesLabels.map(label => wrapLabel(label)),
+                    datasets: [{
+                        label: 'Nível de Utilização (%)',
+                        data: [90, 85, 82, 75, 60],
+                        backgroundColor: [palette.blue, palette.green, palette.yellow, palette.red, palette.darkBlue],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    ...sharedChartOptions,
+                    indexAxis: 'y',
+                    scales: {
+                        ...sharedChartOptions.scales,
+                         y: {
+                            ticks: { 
+                                color: '#073B4C',
+                                font: {
+                                    size: 14
+                                }
+                             },
+                            grid: { display: false }
+                        },
+                        x: {
+                            ticks: { color: '#073B4C' },
+                            grid: { color: '#e0e0e0' }
+                        }
+                    }
+                }
+            });
+
+            const customizationEffortCtx = document.getElementById('customizationEffortChart').getContext('2d');
+            new Chart(customizationEffortCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Básico', 'Intermediário', 'Avançado'],
+                    datasets: [
+                        {
+                            label: 'CSS',
+                            data: [80, 50, 30],
+                            backgroundColor: palette.blue,
+                        },
+                        {
+                            label: 'JavaScript',
+                            data: [10, 30, 35],
+                            backgroundColor: palette.green,
+                        },
+                        {
+                            label: 'PHP/Templates',
+                            data: [10, 20, 35],
+                            backgroundColor: palette.yellow,
+                        }
+                    ]
+                },
+                options: {
+                    ...sharedChartOptions,
+                    scales: {
+                        x: { stacked: true, ...sharedChartOptions.scales.x },
+                        y: { stacked: true, ...sharedChartOptions.scales.y }
+                    }
+                }
+            });
+            
+            const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+            const rawTrendsLabels = ['Aprendizagem Móvel (Mobile Learning)', 'Inteligência Artificial na Educação', 'Gamificação e Engajamento', 'Análise de Dados de Aprendizagem'];
+            new Chart(trendsCtx, {
+                type: 'line',
+                data: {
+                    labels: rawTrendsLabels.map(label => wrapLabel(label)),
+                    datasets: [{
+                        label: 'Adoção Prevista (Próximos 5 anos)',
+                        data: [75, 60, 80, 90],
+                        fill: true,
+                        backgroundColor: 'rgba(17, 138, 178, 0.2)',
+                        borderColor: palette.blue,
+                        tension: 0.3,
+                        pointBackgroundColor: palette.blue,
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    ...sharedChartOptions,
+                    scales: {
+                         y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+
+        // Animações de scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Botão voltar ao topo
+        const backToTopBtn = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('show');
+                backToTopBtn.style.display = 'block';
+            } else {
+                backToTopBtn.classList.remove('show');
+                setTimeout(() => backToTopBtn.style.display = 'none', 300);
+            }
+        });
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

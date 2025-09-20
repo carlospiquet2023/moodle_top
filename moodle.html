@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Design Frontend para Moodle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A single-page, vertical scroll application structured as a learning path. A sticky side navigation allows users to jump between key topics like 'Fundamental Concepts', 'Theme Structure', 'Step-by-Step Guide', and 'Customizing the Login Page'. This structure was chosen to guide a beginner progressively from theory to practice, while allowing experienced users to quickly access specific information, making it more effective than a linear document. -->
+    <!-- Visualization & Content Choices: Report Info: Moodle theme file structure -> Goal: Organize/Inform -> Viz/Presentation Method: Interactive file tree diagram built with styled HTML/CSS (divs and lists) -> Interaction: Hover to highlight elements -> Justification: More engaging and clearer than a static list, avoids using images/SVG. Report Info: Step-by-step process -> Goal: Guide/Instruct -> Viz/Presentation Method: Accordion-style UI component -> Interaction: Click to expand/collapse steps -> Justification: Breaks down a complex process into digestible chunks, reducing cognitive load for the user. Report Info: Code examples -> Goal: Inform/Provide Tools -> Viz/Presentation Method: Styled <pre><code> blocks with a 'Copy' button -> Interaction: Click to copy code -> Justification: Improves user experience and reduces errors. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        :root {
+            --bg-color: #FDFBF8;
+            --text-color: #4A4A4A;
+            --card-bg: #ffffff;
+            --border-color: #E2E8F0;
+            --nav-bg: #F4F1ED;
+            --accent: #5C544B;
+            --code-bg: #2D3748;
+            --code-text: #E2E8F0;
+        }
+        .dark {
+            --bg-color: #1a1a1a;
+            --text-color: #e0e0e0;
+            --card-bg: #2d2d2d;
+            --border-color: #444444;
+            --nav-bg: #333333;
+            --accent: #cccccc;
+            --code-bg: #1e1e1e;
+            --code-text: #f0f0f0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .nav-link.active {
+            background-color: #E0DACE;
+            color: #3D3D3D;
+            font-weight: 700;
+        }
+        .code-block {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            border-radius: 8px;
+            padding: 1rem;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: #4A5568;
+            color: #E2E8F0;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .copy-btn:hover {
+            background-color: #718096;
+        }
+        .file-tree {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        .file-tree-item {
+            padding: 0.25rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            transition: transform 0.2s ease-in-out;
+        }
+        .file-tree-item:hover {
+            transform: translateX(5px);
+        }
+        .file-tree-item::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0.75rem;
+            width: 1rem;
+            height: 1px;
+            background-color: var(--border-color);
+        }
+        .file-tree-item.folder::before {
+            content: '📁';
+            background-color: transparent;
+            top: 0.25rem;
+            left: 0;
+            font-size: 0.9rem;
+        }
+        .file-tree-item.folder:hover::before {
+            content: '📂';
+        }
+        .card-bg {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+        }
+        #back-to-top {
+            transition: opacity 0.3s;
+        }
+        #back-to-top.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row">
+
+        <nav id="sidebar" class="hidden md:block w-full md:w-64 sidebar-bg p-4 md:h-screen md:sticky md:top-0">
+                <h2 class="text-xl font-bold text-[var(--accent)] mb-6">Moodle Frontend</h2>
+        <button id="theme-toggle" class="mb-4 px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-md transition">Modo Escuro</button>
+        <ul class="space-y-2" id="nav-links">
+            <li><a href="#introducao" class="nav-link block px-4 py-2 rounded-md hover:bg-[#E0DACE]">Introdução</a></li>
+            <li><a href="#conceitos" class="nav-link block px-4 py-2 rounded-md hover:bg-[#E0DACE]">Conceitos Fundamentais</a></li>
+            <li><a href="#ferramentas" class="nav-link block px-4 py-2 rounded-md hover:bg-[#E0DACE]">Ferramentas Essenciais</a></li>
+            <li><a href="#estrutura" class="nav-link block px-4 py-2 rounded-md hover:bg-[#E0DACE]">Estrutura de um Tema</a></li>
+            <li><a href="#passoapasso" class="nav-link block px-4 py-2 rounded-md hover:bg-[#E0DACE]">Guia Prático</a></li>
+            <li><a href="#login" class="nav-link block px-4 py-2 rounded-md hover:bg-[#E0DACE]">Customizando o Login</a></li>
+            <li><a href="#avancado" class="nav-link block px-4 py-2 rounded-md hover:bg-[#E0DACE]">Técnicas Avançadas</a></li>
+            <li><a href="#recursos" class="nav-link block px-4 py-2 rounded-md hover:bg-[#E0DACE]">Recursos</a></li>
+        </ul>
+    </nav>
+
+    <main class="flex-1 p-6 md:p-10">
+        <button id="mobile-menu-toggle" class="md:hidden fixed top-4 left-4 z-50 bg-gray-800 text-white p-2 rounded" aria-label="Abrir menu">☰</button>
+        <section id="introducao" class="mb-16">
+            <h1 class="text-4xl font-bold text-[#3D3D3D] mb-4">Tornando-se um Especialista em Design Frontend para Moodle</h1>
+            <p class="text-lg text-gray-700">Bem-vindo ao seu guia completo para dominar a personalização visual do Moodle. Este aplicativo interativo foi criado para transformar a maneira como você enxerga o design no Moodle, focando exclusivamente nas técnicas de frontend. Vamos explorar desde os conceitos básicos até as personalizações mais complexas, como a página de login, capacitando você a criar experiências de aprendizado únicas e visualmente atraentes.</p>
+        </section>
+
+        <section id="conceitos" class="mb-16">
+            <h2 class="text-3xl font-bold text-[#3D3D3D] mb-4">Conceitos Fundamentais</h2>
+            <p class="mb-6">Antes de colocar a mão na massa, é crucial entender a arquitetura de temas do Moodle. A personalização visual não é apenas sobre CSS; envolve uma estrutura de arquivos, templates e uma hierarquia que garante que suas alterações sejam seguras e atualizáveis.</p>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="card-bg p-6 rounded-lg shadow-sm">
+                    <h3 class="font-bold text-xl mb-2">O que são Temas?</h3>
+                    <p>No Moodle, um tema controla toda a aparência do site. Ele define cores, fontes, layouts de página e muito mais. O Moodle vem com temas padrão (como o "Boost"), que servem como uma excelente base para criar seus próprios designs.</p>
+                </div>
+                <div class="card-bg p-6 rounded-lg shadow-sm">
+                    <h3 class="font-bold text-xl mb-2">Temas Pais e Filhos</h3>
+                    <p>A melhor prática é nunca modificar um tema padrão diretamente. Em vez disso, crie um "tema filho" que herda tudo do "tema pai" (ex: Boost). Assim, você só precisa adicionar ou modificar os arquivos que deseja alterar, e suas personalizações não serão perdidas quando o Moodle for atualizado.</p>
+                </div>
+                 <div class="card-bg p-6 rounded-lg shadow-sm">
+                    <h3 class="font-bold text-xl mb-2">Templates Mustache</h3>
+                    <p>O Moodle usa um sistema de templates chamado <a href="https://mustache.github.io/" target="_blank" class="text-blue-600 hover:underline">Mustache</a>. Cada pequeno componente de uma página (um botão, um bloco, um item de menu) é um template. Para alterar a estrutura HTML de um componente, você copia o arquivo `.mustache` do tema pai e o modifica no seu tema filho.</p>
+                </div>
+                 <div class="card-bg p-6 rounded-lg shadow-sm">
+                    <h3 class="font-bold text-xl mb-2">Sass (SCSS)</h3>
+                    <p>Os temas modernos do Moodle usam SCSS, um pré-processador CSS que adiciona recursos como variáveis, aninhamento e mixins. Você escreverá suas regras de estilo em arquivos `.scss`, e o Moodle os compilará em um único arquivo CSS para o navegador.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="ferramentas" class="mb-16">
+            <h2 class="text-3xl font-bold text-[#3D3D3D] mb-4">Ferramentas Essenciais</h2>
+            <p class="mb-6">Para um fluxo de trabalho eficiente, você precisará de algumas ferramentas.</p>
+            <ul class="list-disc list-inside space-y-2 card-bg p-6 rounded-lg shadow-sm">
+                <li><strong>Editor de Código:</strong> <a href="https://code.visualstudio.com/" target="_blank" class="text-blue-600 hover:underline">VS Code</a> é uma excelente opção, com muitas extensões úteis.</li>
+                <li><strong>Ambiente Local Moodle:</strong> Instale o Moodle em seu computador usando XAMPP, MAMP ou Docker para testar suas alterações com segurança.</li>
+                <li><strong>Ferramentas de Desenvolvedor do Navegador:</strong> Essenciais para inspecionar elementos, testar CSS ao vivo e depurar. (Pressione F12 em seu navegador).</li>
+                <li><strong>Git:</strong> Para controle de versão do seu tema. Essencial para trabalhar em equipe e manter um histórico de alterações.</li>
+            </ul>
+        </section>
+
+        <section id="estrutura" class="mb-16">
+            <h2 class="text-3xl font-bold text-[#3D3D3D] mb-4">Estrutura de um Tema</h2>
+            <p class="mb-6">Compreender a estrutura de pastas é o primeiro passo para saber onde fazer suas alterações. Abaixo está a estrutura básica de um tema filho baseado no "Boost".</p>
+            <div class="file-tree">
+                <div class="file-tree-item folder" style="padding-left: 0;">meutema/</div>
+                <div class="file-tree-item folder">scss/</div>
+                <div class="file-tree-item file" style="padding-left: 3rem;">preset.scss (cores iniciais)</div>
+                <div class="file-tree-item file" style="padding-left: 3rem;">meutema.scss (seu CSS principal)</div>
+                <div class="file-tree-item folder">templates/</div>
+                <div class="file-tree-item file" style="padding-left: 3rem;">core_renderer/ (aqui ficarão templates de login, etc.)</div>
+                <div class="file-tree-item file">config.php (configurações do tema)</div>
+                <div class="file-tree-item file">version.php (versão do seu tema)</div>
+                <div class="file-tree-item file">lang/en/theme_meutema.php (textos/strings)</div>
+            </div>
+        </section>
+
+        <section id="passoapasso" class="mb-16">
+            <h2 class="text-3xl font-bold text-[#3D3D3D] mb-4">Guia Prático: Criando seu Tema</h2>
+            <p class="mb-6">Vamos criar um tema filho chamado "meutema" a partir do tema "Boost". Siga os passos abaixo na pasta <code>/theme</code> da sua instalação Moodle.</p>
+            
+            <div class="space-y-4" id="accordion">
+                <div class="accordion-item card-bg rounded-lg">
+                    <h3 class="accordion-header p-4 cursor-pointer font-bold flex justify-between items-center">
+                        <span>Passo 1: Criar a Estrutura de Pastas</span>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </h3>
+                    <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out p-4 pt-0">
+                        <p>Crie a pasta <code>/theme/meutema</code> e, dentro dela, as subpastas <code>scss</code>, <code>templates</code>, e <code>lang/en</code>.</p>
+                    </div>
+                </div>
+
+                <div class="accordion-item card-bg rounded-lg">
+                    <h3 class="accordion-header p-4 cursor-pointer font-bold flex justify-between items-center">
+                        <span>Passo 2: Criar <code>config.php</code></span>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </h3>
+                    <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out p-4 pt-0">
+                        <p>Este arquivo informa ao Moodle que seu tema existe e herda do "Boost".</p>
+                        <div class="code-block mt-2">
+                            <button class="copy-btn">Copiar</button>
+                            <pre><code class="language-php">&lt;?php
+defined('MOODLE_INTERNAL') || die();
+
+$THEME->name = 'meutema';
+$THEME->sheets = [];
+$THEME->editor_sheets = [];
+$THEME->parents = ['boost'];
+$THEME->enable_dock = false;
+$THEME->scss = function($theme) {
+    return file_get_contents($theme->dir . '/scss/meutema.scss');
+};
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                 <div class="accordion-item card-bg rounded-lg">
+                    <h3 class="accordion-header p-4 cursor-pointer font-bold flex justify-between items-center">
+                        <span>Passo 3: Criar <code>version.php</code></span>
+                         <span class="transform transition-transform duration-300">▼</span>
+                    </h3>
+                    <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out p-4 pt-0">
+                        <p>Define a versão do seu tema. Essencial para o Moodle reconhecê-lo.</p>
+                        <div class="code-block mt-2">
+                            <button class="copy-btn">Copiar</button>
+                            <pre><code class="language-php">&lt;?php
+defined('MOODLE_INTERNAL') || die();
+
+$plugin->component = 'theme_meutema';
+$plugin->version = '2025092000'; // AnoMêsDiaXX
+$plugin->requires = '2022112800'; // Versão do Moodle
+</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item card-bg rounded-lg">
+                    <h3 class="accordion-header p-4 cursor-pointer font-bold flex justify-between items-center">
+                        <span>Passo 4: Adicionar Estilos com SCSS</span>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </h3>
+                    <div class="accordion-content max-h-0 overflow-hidden transition-all duration-500 ease-in-out p-4 pt-0">
+                        <p>Crie o arquivo <code>/scss/meutema.scss</code>. Vamos mudar a cor principal do site.</p>
+                        <div class="code-block mt-2">
+                            <button class="copy-btn">Copiar</button>
+                            <pre><code class="language-scss">// Importa os estilos do tema pai (Boost)
+@import "../../boost/scss/preset/default";
+
+// Sua personalização aqui
+$primary: #8E44AD; // Um tom de roxo
+
+// Importa o resto dos estilos do Boost
+@import "../../boost/scss/moodle";
+</code></pre>
+                        </div>
+                        <p class="mt-4">Após salvar, vá em "Administração do site > Aparência > Temas > Seletor de temas", escolha "meutema" e purgue os caches. A cor principal do seu site deve mudar!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="login" class="mb-16">
+            <h2 class="text-3xl font-bold text-[#3D3D3D] mb-4">Customizando a Página de Login</h2>
+            <p class="mb-6">Uma das personalizações mais solicitadas. Vamos alterar o layout e adicionar uma imagem de fundo. Isso envolve sobrescrever um template Mustache e adicionar CSS.</p>
+
+            <h3 class="text-xl font-bold mt-6 mb-2">Passo 1: Sobrescrever o Template de Login</h3>
+            <p>A página de login é construída por vários templates, mas o principal que controla a área do formulário é o <code>loginform.mustache</code>.</p>
+            <ol class="list-decimal list-inside space-y-2 mt-4">
+                <li>Encontre o arquivo original em <code>/theme/boost/templates/core_renderer/loginform.mustache</code>.</li>
+                <li>Crie a estrutura de pastas no seu tema: <code>/meutema/templates/core_renderer/</code>.</li>
+                <li>Copie o arquivo <code>loginform.mustache</code> para dentro dessa nova pasta.</li>
+                <li>Agora você pode editar o HTML neste arquivo. Por exemplo, você pode adicionar uma `div` ao redor de todo o conteúdo para usar como container para uma imagem de fundo.</li>
+            </ol>
+             <div class="code-block mt-4">
+                <button class="copy-btn">Copiar</button>
+                <pre><code class="language-html">&lt;!-- meutema/templates/core_renderer/loginform.mustache --&gt;
+&lt;div class="login-container"&gt;
+    &lt;div class="login-form-box"&gt;
+        {{! O conteúdo original do formulário vai aqui }}
+        ...
+        &lt;form class="login-form" ...&gt;
+            ...
+        &lt;/form&gt;
+        ...
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+
+
+            <h3 class="text-xl font-bold mt-6 mb-2">Passo 2: Adicionar CSS para o Novo Login</h3>
+            <p>Agora, adicione os estilos no seu arquivo <code>/scss/meutema.scss</code> para aplicar a imagem de fundo e estilizar o formulário.</p>
+            <div class="code-block mt-4">
+                <button class="copy-btn">Copiar</button>
+                <pre><code class="language-scss">body.pagelayout-login {
+    background-image: url('[[pix:theme|background]]');
+    background-size: cover;
+    background-position: center;
+}
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.login-form-box {
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 400px;
+}
+</code></pre>
+            </div>
+             <p class="mt-4">Para a imagem `[[pix:theme|background]]` funcionar, você precisa colocar uma imagem chamada `background.jpg` (ou .png) na pasta <code>/meutema/pix/</code>. Após isso, purgue os caches do Moodle para ver a mágica acontecer.</p>
+        </section>
+
+        <section id="avancado" class="mb-16">
+            <h2 class="text-3xl font-bold text-[#3D3D3D] mb-4">Técnicas Avançadas</h2>
+             <p class="mb-6">Depois de dominar o básico, você pode explorar funcionalidades mais poderosas para criar temas verdadeiramente dinâmicos e fáceis de gerenciar.</p>
+            <ul class="list-disc list-inside space-y-4 card-bg p-6 rounded-lg shadow-sm">
+                <li><strong>Configurações de Tema:</strong> Você pode adicionar configurações personalizadas na página de administração do tema (ex: um seletor de cores, campo para upload de logo). Isso é feito no arquivo <code>/settings.php</code> do seu tema.</li>
+                <li><strong>JavaScript:</strong> Adicione interatividade com JavaScript. Você pode criar módulos AMD/JS e incluí-los no seu tema para manipular elementos da página, criar animações ou integrar com outras APIs.</li>
+                <li><strong>Sobrescrevendo Renderers:</strong> Para alterações mais profundas que o Mustache não permite, você pode sobrescrever "renderers" do Moodle. Isso envolve programação PHP e permite controlar completamente como um componente é gerado.</li>
+                <li><strong>Layouts de Página:</strong> Crie layouts de página personalizados (ex: um layout diferente para a página inicial) definindo-os no arquivo <code>config.php</code> e criando os arquivos de template correspondentes.</li>
+            </ul>
+        </section>
+
+        <section id="recursos">
+            <h2 class="text-3xl font-bold text-[#3D3D3D] mb-4">Recursos e Comunidade</h2>
+            <p class="mb-6">Você não está sozinho. A comunidade Moodle é vasta e cheia de recursos para ajudar você em sua jornada.</p>
+             <ul class="list-disc list-inside space-y-2 card-bg p-6 rounded-lg shadow-sm">
+                <li><a href="https://docs.moodle.org/dev/Themes" target="_blank" class="text-blue-600 hover:underline">Documentação Oficial de Temas do Moodle</a> (em inglês)</li>
+                <li><a href="https://moodle.org/course/view.php?id=5" target="_blank" class="text-blue-600 hover:underline">Fóruns da Comunidade Moodle</a></li>
+                <li><a href="https://moodle.org/plugins/browse.php?list=category&id=3" target="_blank" class="text-blue-600 hover:underline">Banco de Dados de Plugins de Temas</a> (ótimo para inspiração)</li>
+                <li><a href="https://github.com/moodle/moodle/tree/master/theme/boost" target="_blank" class="text-blue-600 hover:underline">Código Fonte do Tema Boost no GitHub</a></li>
+            </ul>
+        </section>
+
+    </main>
+
+    <button id="back-to-top" class="fixed bottom-4 right-4 bg-blue-500 text-white p-3 rounded-full shadow-lg opacity-0 transition-opacity" style="display: none;" aria-label="Voltar ao topo">↑</button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sections = document.querySelectorAll('main section');
+            const navLinks = document.querySelectorAll('#nav-links a');
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.3
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    if (window.innerWidth < 768) {
+                       // Logic for mobile menu if needed
+                    }
+                });
+            });
+
+            // Dark mode toggle
+            const themeToggle = document.getElementById('theme-toggle');
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark');
+                const isDark = document.body.classList.contains('dark');
+                themeToggle.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            });
+
+            // Load saved theme
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark');
+                themeToggle.textContent = 'Modo Claro';
+            }
+
+            // Back to top
+            const backToTopBtn = document.getElementById('back-to-top');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopBtn.classList.add('show');
+                    backToTopBtn.style.display = 'block';
+                } else {
+                    backToTopBtn.classList.remove('show');
+                    setTimeout(() => backToTopBtn.style.display = 'none', 300);
+                }
+            });
+            backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Mobile menu toggle
+            const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+            mobileMenuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('hidden');
+                sidebar.classList.toggle('block');
+            });
+
+            const accordions = document.querySelectorAll('.accordion-item');
+            accordions.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                header.addEventListener('click', () => {
+                    const content = item.querySelector('.accordion-content');
+                    const icon = header.querySelector('span:last-child');
+                    
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                        icon.style.transform = 'rotate(0deg)';
+                    } else {
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        icon.style.transform = 'rotate(180deg)';
+                    }
+                });
+            });
+
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            copyButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const code = e.target.nextElementSibling.querySelector('code').innerText;
+                    navigator.clipboard.writeText(code).then(() => {
+                        e.target.innerText = 'Copiado!';
+                        setTimeout(() => {
+                            e.target.innerText = 'Copiar';
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Falha ao copiar: ', err);
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
